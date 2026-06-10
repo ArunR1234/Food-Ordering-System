@@ -159,7 +159,8 @@ public function chefmenu(Request $request)
 public function fetchTodaysOrders()
 {
     $today = Carbon::today();
-    $todaysOrders = Order::whereDate('created_at', $today)->count();
+    $todaysOrders =
+    Order::whereDate('created_at', $today)->count();
 
     return response()->json(['success' => true, 'todaysOrders' => $todaysOrders]);
 }
