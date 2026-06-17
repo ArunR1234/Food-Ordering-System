@@ -48,6 +48,7 @@ Route::middleware([CheckLogin::class, CustomerMiddleware::class])->group(functio
     Route::post('/update', [CartController::class, 'cartupdate'])->name('cartupdate');
     Route::get('/remove/{id}', [CartController::class, 'cartremove'])->name('cartremove');
     Route::post('/cart/live-update', [CartController::class, 'liveUpdate'])->name('cart.liveUpdate');
+    Route::post('/cart/menu-update', [CartController::class, 'menuUpdate'])->name('cart.menuUpdate');
     Route::get('/menu', [MenuController::class, 'menu'])->name('menu');
     Route::get('/checkout', [CheckoutController::class, 'checkout'])->name('checkout');
     Route::post('complete', [CheckoutController::class, 'complete'])->name('checkoutcomplete');

@@ -87,4 +87,54 @@ class CartController extends Controller
         return response()->json(['error' => 'Item not found'], 404);
     }
 
+    public function menuUpdate(Request $request)
+    {
+        $userId = session()->get('user_id');
+        if (!$userId) {
+            return response()->json(['error' => 'Please login to add items to cart.'], 401);
+        }
+
+        $menuId = $request->input('menu_id');
+        $quantity = (int) $request->input('quantity');
+
+        $menu = Menu::find($menuId);
+        if (!$menu) {
+            return response()->json(['error' => 'Item not found.'], 404);
+        }
+
+        if ($quantity <= 0) {
+            Cart::where('menu_id', $menuId)->where('user_id', $userId)->delete();
+            $cartCount = Cart::where('user_id', $userId)->count();
+
+            return response()->json([
+                'success' => 'Item removed from cart!',
+                'quantity' => 0,
+                'cart_count' => $cartCount
+            ]);
+        }
+
+        $cart = Cart::where('menu_id', $menuId)->where('user_id', $userId)->first();
+
+        if ($cart) {
+            $cart->update(['quantity' => $quantity]);
+            $cartCount = Cart::where('user_id', $userId)->count();
+            return response()->json([
+                'success' => 'Cart updated!',
+                'quantity' => $quantity,
+                'cart_count' => $cartCount
+            ]);
+        } else {
+            Cart::create([
+                'menu_id' => $menuId,
+                'quantity' => $quantity,
+                'user_id' => $userId,
+            ]);
+            $cartCount = Cart::where('user_id', $userId)->count();
+            return response()->json([
+                'success' => 'Item added to cart!',
+                'quantity' => $quantity,
+                'cart_count' => $cartCount
+            ]);
+        }
+    }
 }

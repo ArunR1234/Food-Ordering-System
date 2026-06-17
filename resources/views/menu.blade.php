@@ -304,6 +304,52 @@
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
         }
 
+        .quantity-selector {
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            width: 112px;
+            height: 40px;
+            border: 1px solid rgba(252, 191, 73, 0.45);
+            border-radius: 8px;
+            background: #fff;
+            color: #1b7f43;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 900;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+            overflow: hidden;
+            padding: 0;
+        }
+
+        .quantity-selector button {
+            background: none;
+            border: none;
+            color: #1b7f43;
+            width: 32px;
+            height: 100%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .quantity-selector button:hover {
+            background: rgba(27, 127, 67, 0.1);
+        }
+
+        .quantity-selector .qty-value {
+            color: #1b7f43;
+            font-size: 0.95rem;
+            font-weight: 900;
+            user-select: none;
+        }
+
         .add-to-cart:hover,
         .tool-btn:hover {
             background: #e6b347;
@@ -412,9 +458,14 @@
                 height: 104px;
             }
 
-            .add-to-cart {
+            .add-to-cart,
+            .quantity-selector {
                 width: 96px;
                 height: 38px;
+            }
+
+            .quantity-selector button {
+                width: 28px;
             }
 
             .menu-title {
@@ -533,10 +584,18 @@
                                 <i class="fa-solid fa-bowl-food" aria-hidden="true"></i>
                             @endif
                         </div>
-                        <button class="add-to-cart" data-id="{{ $menu->id }}">
-                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                            ADD
-                        </button>
+                        @if (isset($cartItems[$menu->id]))
+                            <div class="quantity-selector" data-id="{{ $menu->id }}">
+                                <button type="button" class="qty-btn dec" aria-label="Decrease quantity">-</button>
+                                <span class="qty-value">{{ $cartItems[$menu->id] }}</span>
+                                <button type="button" class="qty-btn inc" aria-label="Increase quantity">+</button>
+                            </div>
+                        @else
+                            <button class="add-to-cart" data-id="{{ $menu->id }}">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                ADD
+                            </button>
+                        @endif
                     </div>
                 </article>
             @empty
@@ -547,7 +606,7 @@
         </section>
     </main>
 
-    <a href="{{ route('cart') }}" class="floating-cart-btn" id="floatingCartBtn" aria-label="Go to cart">
+    <a href="{{ route('cart') }}" class="floating-cart-btn {{ !empty($cartItems) ? 'show' : '' }}" id="floatingCartBtn" aria-label="Go to cart">
         <i class="fa-solid fa-cart-shopping"></i>
     </a>
 
@@ -564,31 +623,101 @@
         @endforeach
     </script>
     <script>
-        const floatingCartBtn = document.getElementById('floatingCartBtn');
+        $(function() {
+            const floatingCartBtn = $('#floatingCartBtn');
 
-        document.querySelectorAll('.add-to-cart').forEach(button => {
-            button.addEventListener('click', function(e) {
+            // Handle ADD to cart
+            $(document).on('click', '.add-to-cart', function(e) {
                 e.preventDefault();
-                const id = this.dataset.id;
+                const btn = $(this);
+                const menuId = btn.data('id');
 
-                fetch(`/add/${id}`, {
-                        method: 'POST',
-                        headers: {
-                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json',
-                        }
-                    })
-                    .then(response => response.json())
-                    .then(data => {
+                $.ajax({
+                    url: "{{ route('cart.menuUpdate') }}",
+                    method: 'POST',
+                    data: {
+                        _token: '{{ csrf_token() }}',
+                        menu_id: menuId,
+                        quantity: 1
+                    },
+                    success: function(data) {
                         if (data.success) {
                             toastr.success(data.success);
-                            floatingCartBtn.classList.add('show');
+                            
+                            // Replace ADD button with quantity selector
+                            const selectorHtml = `
+                                <div class="quantity-selector" data-id="${menuId}">
+                                    <button type="button" class="qty-btn dec" aria-label="Decrease quantity">-</button>
+                                    <span class="qty-value">1</span>
+                                    <button type="button" class="qty-btn inc" aria-label="Increase quantity">+</button>
+                                </div>
+                            `;
+                            btn.replaceWith(selectorHtml);
+
+                            if (data.cart_count > 0) {
+                                floatingCartBtn.addClass('show');
+                            }
                         } else if (data.error) {
                             toastr.error(data.error);
                         }
-                    })
-                    .catch(() => toastr.error('Something went wrong. Please try again.'));
+                    },
+                    error: function() {
+                        toastr.error('Something went wrong. Please try again.');
+                    }
+                });
+            });
+
+            // Handle quantity increase / decrease
+            $(document).on('click', '.quantity-selector .qty-btn', function(e) {
+                e.preventDefault();
+                const btn = $(this);
+                const container = btn.closest('.quantity-selector');
+                const menuId = container.data('id');
+                const qtySpan = container.find('.qty-value');
+                let currentQty = parseInt(qtySpan.text(), 10) || 0;
+
+                const isIncrease = btn.hasClass('inc');
+                const newQty = isIncrease ? currentQty + 1 : currentQty - 1;
+
+                if (newQty < 0) return;
+
+                $.ajax({
+                    url: "{{ route('cart.menuUpdate') }}",
+                    method: 'POST',
+                    data: {
+                        _token: '{{ csrf_token() }}',
+                        menu_id: menuId,
+                        quantity: newQty
+                    },
+                    success: function(data) {
+                        if (data.success) {
+                            if (newQty === 0) {
+                                toastr.success(data.success);
+                                // Replace quantity selector with ADD button
+                                const addBtnHtml = `
+                                    <button class="add-to-cart" data-id="${menuId}">
+                                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                        ADD
+                                    </button>
+                                `;
+                                container.replaceWith(addBtnHtml);
+                            } else {
+                                qtySpan.text(newQty);
+                            }
+
+                            if (data.cart_count > 0) {
+                                floatingCartBtn.addClass('show');
+                            } else {
+                                floatingCartBtn.removeClass('show');
+                            }
+                        } else if (data.error) {
+                            toastr.error(data.error);
+                        }
+                    },
+                    error: function() {
+                        toastr.error('Something went wrong. Please try again.');
+                    }
+                });
             });
         });
     </script>
