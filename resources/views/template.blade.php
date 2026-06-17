@@ -31,6 +31,14 @@
             font-family: "Open Sans", sans-serif;
         }
 
+        img,
+        input,
+        select,
+        textarea,
+        button {
+            max-width: 100%;
+        }
+
         body {
             min-height: 100vh;
             width: 100%;
@@ -281,6 +289,28 @@
         }
 
         @media (max-width: 640px) {
+            .container,
+            .cart-container,
+            .checkout-container,
+            .contact-container,
+            .about-section,
+            .chefs-section,
+            .game-container {
+                max-width: 100% !important;
+            }
+
+            .container,
+            .cart-container,
+            .checkout-container {
+                width: calc(100% - 18px) !important;
+            }
+
+            input,
+            textarea,
+            select {
+                font-size: 16px !important;
+            }
+
             .responsive-card-table,
             .responsive-card-table thead,
             .responsive-card-table tbody,

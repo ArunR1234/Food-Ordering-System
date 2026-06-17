@@ -7,45 +7,48 @@
             background: #000;
             color: #fff;
             margin: 0;
-            padding-top: 80px;
+            padding-top: 88px;
             font-family: 'Open Sans', sans-serif;
         }
 
         .top-bar {
             display: flex;
             justify-content: center;
-            padding: 20px 40px;
-            flex-wrap: wrap;
-            gap: 15px;
+            padding: 24px 20px 8px;
         }
 
         .search-area {
             display: flex;
             align-items: center;
             gap: 10px;
-            flex-wrap: wrap;
+            width: min(720px, 100%);
         }
 
         .search-box {
             display: flex;
             align-items: center;
+            flex: 1;
+            gap: 10px;
             background: #111;
             border-radius: 25px;
-            padding: 5px 10px;
+            padding: 6px;
             box-shadow: 0 0 6px rgba(252, 191, 73, 0.2);
             transition: 0.3s;
         }
 
         .search-box button {
-            margin-top: -2px;
+            margin: 0;
+            width: auto;
+            flex: 0 0 120px;
         }
 
 
         .search-box input,
         .search-box button,
         .back-btn {
-            height: 40px;
-            border-radius: 20px;
+            height: 48px;
+            min-height: 48px;
+            border-radius: 24px;
             font-weight: 600;
             display: flex;
             align-items: center;
@@ -53,7 +56,9 @@
         }
 
         .search-box input {
-            width: 220px;
+            flex: 1;
+            min-width: 0;
+            width: 100%;
             padding: 0 12px;
             background: #1c1c1c;
             border: 1px solid #fcbf49;
@@ -81,7 +86,10 @@
             cursor: pointer;
             transition: 0.3s;
             text-decoration: none;
-            margin-left: 8px;
+        }
+
+        .back-btn {
+            flex: 0 0 120px;
         }
 
         .search-box button:hover,
@@ -133,7 +141,7 @@
             margin: 8px 0;
         }
 
-        button {
+        .add-to-cart {
             background: #fcbf49;
             color: #000;
             border: none;
@@ -146,9 +154,42 @@
             transition: 0.3s;
         }
 
-        button:hover {
+        .add-to-cart:hover {
             background: #e6b347;
             box-shadow: 0 2px 8px rgba(252, 191, 73, 0.3);
+        }
+
+        .floating-cart-btn {
+            position: fixed;
+            left: 20px;
+            bottom: 20px;
+            z-index: 9998;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #fcbf49;
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(12px);
+            transition: opacity 0.3s, transform 0.3s, background 0.3s;
+        }
+
+        .floating-cart-btn.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .floating-cart-btn:hover {
+            background: #e6b347;
+            color: #000;
         }
 
         @media (max-width: 768px) {
@@ -157,15 +198,11 @@
             }
 
             .top-bar {
-                padding: 16px;
+                padding: 18px 16px 8px;
             }
 
             .card {
                 width: calc(50% - 16px);
-            }
-
-            .search-box input {
-                width: min(220px, 48vw);
             }
         }
 
@@ -182,27 +219,36 @@
 
             .search-area {
                 flex-direction: column;
-                align-items: center;
+                align-items: stretch;
                 width: 100%;
+                gap: 12px;
             }
 
             .search-box {
                 width: 100%;
-                justify-content: center;
-                padding: 8px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+                background: transparent;
+                border-radius: 0;
+                padding: 0;
+                box-shadow: none;
             }
 
-            .search-box input {
-                flex: 1;
-                min-width: 0;
-                width: auto;
-            }
-
+            .search-box button,
             .back-btn {
+                height: 48px;
+                min-height: 48px;
+                flex-basis: auto;
                 width: 100%;
-                text-align: center;
-                margin-left: 0;
-                margin-top: 8px;
+            }
+
+            .floating-cart-btn {
+                left: 14px;
+                bottom: 14px;
+                width: 52px;
+                height: 52px;
+                font-size: 21px;
             }
         }
     </style>
@@ -230,6 +276,10 @@
         @endforelse
     </div>
 
+    <a href="{{ route('cart') }}" class="floating-cart-btn" id="floatingCartBtn" aria-label="Go to cart">
+        <i class="fa-solid fa-cart-shopping"></i>
+    </a>
+
     <script>
         @if (session('error'))
             toastr.error("{{ session('error') }}");
@@ -243,6 +293,8 @@
         @endforeach
     </script>
     <script>
+        const floatingCartBtn = document.getElementById('floatingCartBtn');
+
         document.querySelectorAll('.add-to-cart').forEach(button => {
             button.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -260,6 +312,7 @@
                     .then(data => {
                         if (data.success) {
                             toastr.success(data.success);
+                            floatingCartBtn.classList.add('show');
                         } else if (data.error) {
                             toastr.error(data.error);
                         }

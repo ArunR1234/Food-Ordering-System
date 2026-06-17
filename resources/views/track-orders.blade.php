@@ -5,7 +5,7 @@
     <div class="container" id="orders-container">
         <h2>Your Orders</h2>
 
-        @foreach ($orders as $order)
+        @forelse ($orders as $order)
             <div class="order-card" id="order-{{ $order->id }}">
                 <h3>
                     Order #{{ $order->id }} - Status:
@@ -21,7 +21,13 @@
                 <p>Total: ₹{{ $order->items->sum(fn($i) => $i->menu->price * $i->quantity) }}</p>
                 <a href="{{ route('track.details', $order->id) }}">View Details</a>
             </div>
-        @endforeach
+        @empty
+            <div class="empty-orders">
+                <h3>No orders yet</h3>
+                <p>Your active and past orders will appear here after checkout.</p>
+                <a href="{{ route('menu') }}">Browse Menu</a>
+            </div>
+        @endforelse
     </div>
 
     <style>
@@ -105,6 +111,38 @@
         .order-card a:hover {
             background: #e0aa2b;
             transform: translateY(-2px);
+        }
+
+        .empty-orders {
+            text-align: center;
+            padding: 34px 18px;
+            border: 1px dashed rgba(252, 191, 73, 0.35);
+            border-radius: 12px;
+            background: #151515;
+        }
+
+        .empty-orders h3 {
+            color: #fcbf49;
+            margin-bottom: 8px;
+        }
+
+        .empty-orders p {
+            color: #ccc;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .empty-orders a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            background: #fcbf49;
+            color: #000;
+            text-decoration: none;
+            font-weight: 700;
+            padding: 9px 18px;
+            border-radius: 999px;
         }
 
         .status.pending {
