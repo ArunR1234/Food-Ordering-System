@@ -94,7 +94,9 @@
 
             .chef-card {
                 padding: 20px 15px;
-                max-width: 220px;
+                max-width: 320px;
+                min-width: 0;
+                flex-basis: 100%;
             }
 
             .chef-card img {

@@ -8,15 +8,15 @@
             background-color: #0d0d0d;
             color: #fff;
             font-family: 'Open Sans', sans-serif;
-            height: 100vh;
-            overflow: hidden;
+            min-height: 100vh;
+            overflow-x: hidden;
         }
 
         .contact-container {
             max-width: 800px;
-            margin: 100px auto;
+            margin: 0 auto;
             text-align: center;
-            padding: 0 20px;
+            padding: 130px 20px 60px;
         }
 
         .contact-container h2 {
@@ -82,8 +82,7 @@
 
         @media (max-width: 768px) {
             .contact-container {
-                margin: 80px auto;
-                padding: 10px;
+                padding: 115px 16px 50px;
             }
 
             .contact-container h2 {
@@ -97,6 +96,20 @@
             input,
             textarea {
                 max-width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .contact-container h2 {
+                font-size: 1.75rem;
+            }
+
+            .contact-container p {
+                margin-bottom: 26px;
+            }
+
+            button {
+                width: 100%;
             }
         }
     </style>

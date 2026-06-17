@@ -76,7 +76,7 @@
 
     <div class="user-list">
         <h2>Registered Users</h2>
-        <table>
+        <table class="responsive-card-table">
             <thead>
                 <tr>
                     <th>ID</th>
@@ -90,12 +90,12 @@
             <tbody>
                 @foreach ($users as $user)
                     <tr>
-                        <td>{{ $user->id }}</td>
-                        <td>{{ $user->name }}</td>
-                        <td>{{ $user->email }}</td>
-                        <td>{{ $user->role }}</td>
-                        <td>{{ $user->created_at->format('d M Y') }}</td>
-                        <td class="user-actions">
+                        <td data-label="ID">{{ $user->id }}</td>
+                        <td data-label="Name">{{ $user->name }}</td>
+                        <td data-label="Email">{{ $user->email }}</td>
+                        <td data-label="Role">{{ $user->role }}</td>
+                        <td data-label="Registered">{{ $user->created_at->format('d M Y') }}</td>
+                        <td data-label="Actions" class="user-actions">
                             <form action="{{ route('deleteUser', $user->id) }}" method="POST" style="display:inline;">
                                 @csrf
                                 @method('DELETE')

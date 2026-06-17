@@ -17,8 +17,10 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             font-family: 'Open Sans', sans-serif;
+            margin: 0;
+            padding: 24px 16px;
         }
 
         .box {
@@ -26,7 +28,7 @@
             padding: 40px;
             border-radius: 10px;
             box-shadow: 0 0 15px rgba(255, 183, 3, 0.2);
-            width: 340px;
+            width: min(340px, 100%);
         }
 
         h2 {
@@ -62,6 +64,12 @@
             margin-top: 10px;
             color: #ffb703;
             text-decoration: none;
+        }
+
+        @media (max-width: 480px) {
+            .box {
+                padding: 30px 20px;
+            }
         }
     </style>
 </head>

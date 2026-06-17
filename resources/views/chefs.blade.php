@@ -116,7 +116,7 @@
             <a href="{{ route('admin.chefs.create') }}" class="add-chef-btn"> Add Chef</a>
         </div>
 
-        <table>
+        <table class="responsive-card-table">
             <thead>
                 <tr>
                     <th>Image</th>
@@ -128,16 +128,16 @@
             <tbody>
                 @foreach ($chefs as $chef)
                     <tr>
-                        <td>
+                        <td data-label="Image">
                             @if ($chef->image)
                                 <img src="{{ asset('images/chefs/' . $chef->image) }}" alt="{{ $chef->name }}">
                             @else
                                 <span>No Image</span>
                             @endif
                         </td>
-                        <td>{{ $chef->name }}</td>
-                        <td>{{ $chef->role }}</td>
-                        <td>
+                        <td data-label="Name">{{ $chef->name }}</td>
+                        <td data-label="Role">{{ $chef->role }}</td>
+                        <td data-label="Actions">
                             <a href="{{ route('admin.chefs.edit', $chef->id) }}" class="action-btn edit-btn">Edit</a>
                             <form action="{{ route('admin.chefs.delete', $chef->id) }}" method="POST"
                                 style="display:inline;">

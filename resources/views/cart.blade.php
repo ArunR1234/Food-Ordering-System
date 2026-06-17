@@ -13,11 +13,12 @@
         }
 
         .cart-container {
-            max-width: 900px;
+            width: min(900px, calc(100% - 32px));
             margin: auto;
             padding: 30px;
             background: #111;
             border-radius: 12px;
+            overflow-x: auto;
         }
 
         h2 {
@@ -105,8 +106,21 @@
         }
 
         @media (max-width: 768px) {
+            body {
+                padding-top: 92px;
+            }
+
+            .cart-container {
+                padding: 20px;
+            }
+
+            h2 {
+                font-size: 30px;
+            }
+
             table {
                 font-size: 14px;
+                min-width: 680px;
             }
 
             td img {
@@ -117,6 +131,23 @@
             .cart-actions {
                 flex-direction: column;
             }
+
+            .cart-actions a,
+            .cart-actions button {
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cart-container {
+                width: calc(100% - 20px);
+                padding: 16px;
+            }
+
+            .total-section {
+                text-align: left;
+                font-size: 18px;
+            }
         }
     </style>
 
@@ -124,7 +155,7 @@
         <h2>Your Cart</h2>
         <form action="{{ route('cartupdate') }}" method="POST">
             @csrf
-            <table>
+            <table class="responsive-card-table">
                 <thead>
                     <tr>
                         <th>Image</th>
@@ -138,17 +169,17 @@
                 <tbody>
                     @foreach ($cartItems as $item)
                         <tr>
-                            <td>
+                            <td data-label="Image">
                                 <img src="{{ asset($item->menu->image) }}" alt="{{ $item->menu->name }}">
                             </td>
-                            <td>{{ $item->menu->name }}</td>
-                            <td class="price">₹{{ $item->menu->price }}</td>
-                            <td>
+                            <td data-label="Product">{{ $item->menu->name }}</td>
+                            <td data-label="Price" class="price">₹{{ $item->menu->price }}</td>
+                            <td data-label="Quantity">
                                 <input type="number" name="quantities[{{ $item->id }}]" class="qty-input"
                                     value="{{ $item->quantity }}" min="1">
                             </td>
-                            <td class="subtotal">₹{{ $item->menu->price * $item->quantity }}</td>
-                            <td>
+                            <td data-label="Subtotal" class="subtotal">₹{{ $item->menu->price * $item->quantity }}</td>
+                            <td data-label="Remove">
                                 <a href="{{ route('cartremove', $item->id) }}" class="remove-btn">Remove</a>
                             </td>
                         </tr>

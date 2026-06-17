@@ -56,6 +56,8 @@
         .navbar .buttons {
             display: flex;
             gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
         }
 
         .navbar button {
@@ -221,6 +223,10 @@
 
         /* Responsive */
         @media (max-width: 768px) {
+            body {
+                padding-top: 125px;
+            }
+
             .navbar {
                 padding: 15px 25px;
                 flex-direction: column;
@@ -233,6 +239,46 @@
 
             .dashboard-container {
                 padding: 20px;
+            }
+
+            .status-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding-top: 140px;
+            }
+
+            .navbar {
+                padding: 14px 16px;
+            }
+
+            .navbar .buttons {
+                width: 100%;
+            }
+
+            .navbar button {
+                flex: 1;
+                padding: 9px 12px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                margin-bottom: 34px;
+            }
+
+            .summary-card,
+            .card,
+            .order-card {
+                padding: 22px 18px;
+            }
+
+            .order-header h2 {
+                font-size: 1.05rem;
+                line-height: 1.45;
             }
         }
     </style>

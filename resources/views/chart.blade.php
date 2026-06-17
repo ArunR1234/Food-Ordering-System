@@ -11,7 +11,7 @@
         var datakeys = @json(array_keys($order));
         var datavalues = @json(array_values($order));
 
-        Highcharts.chart('container', {
+        var ordersChart = Highcharts.chart('container', {
             chart: {
                 type: 'column',
                 backgroundColor: '#1a1a1a'
@@ -64,7 +64,38 @@
             series: [{
                 name: 'Orders',
                 data: datavalues
-            }]
+            }],
+            responsive: {
+                rules: [{
+                    condition: {
+                        maxWidth: 520
+                    },
+                    chartOptions: {
+                        xAxis: {
+                            labels: {
+                                rotation: -45,
+                                style: {
+                                    fontSize: '10px'
+                                }
+                            }
+                        },
+                        yAxis: {
+                            title: {
+                                text: null
+                            }
+                        },
+                        plotOptions: {
+                            column: {
+                                pointPadding: 0.08
+                            }
+                        }
+                    }
+                }]
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            ordersChart.reflow();
         });
     </script>
 

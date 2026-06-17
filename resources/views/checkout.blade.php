@@ -11,11 +11,12 @@
         }
 
         .checkout-container {
-            max-width: 900px;
+            width: min(900px, calc(100% - 32px));
             margin: auto;
             background: #111;
             padding: 30px;
             border-radius: 12px;
+            overflow-x: auto;
         }
 
         h2 {
@@ -61,6 +62,7 @@
             display: flex;
             justify-content: space-between;
             margin-top: 30px;
+            gap: 12px;
         }
 
         .checkout-actions a,
@@ -79,12 +81,58 @@
         .checkout-actions button:hover {
             background: #e0a106;
         }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 92px;
+            }
+
+            .checkout-container {
+                padding: 20px;
+            }
+
+            h2 {
+                font-size: 30px;
+            }
+
+            table {
+                min-width: 620px;
+                font-size: 14px;
+            }
+
+            td img {
+                width: 60px;
+                height: 60px;
+            }
+
+            .checkout-actions {
+                flex-direction: column;
+            }
+
+            .checkout-actions a,
+            .checkout-actions button {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .checkout-container {
+                width: calc(100% - 20px);
+                padding: 16px;
+            }
+
+            .total {
+                text-align: left;
+                font-size: 18px;
+            }
+        }
     </style>
 
     <div class="checkout-container">
         <h2>Checkout Preview</h2>
 
-        <table>
+        <table class="responsive-card-table">
             <thead>
                 <tr>
                     <th>Image</th>
@@ -97,11 +145,11 @@
             <tbody>
                 @foreach ($cartItems as $item)
                     <tr>
-                        <td><img src="{{ asset($item->menu->image) }}" alt=""></td>
-                        <td>{{ $item->menu->name }}</td>
-                        <td>₹{{ $item->menu->price }}</td>
-                        <td>{{ $item->quantity }}</td>
-                        <td>₹{{ $item->menu->price * $item->quantity }}</td>
+                        <td data-label="Image"><img src="{{ asset($item->menu->image) }}" alt=""></td>
+                        <td data-label="Product">{{ $item->menu->name }}</td>
+                        <td data-label="Price">₹{{ $item->menu->price }}</td>
+                        <td data-label="Quantity">{{ $item->quantity }}</td>
+                        <td data-label="Subtotal">₹{{ $item->menu->price * $item->quantity }}</td>
                     </tr>
                 @endforeach
             </tbody>

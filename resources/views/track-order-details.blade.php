@@ -105,7 +105,7 @@
         @media (max-width: 600px) {
             .container {
                 padding: 20px;
-                margin: 80px 10px;
+                margin: 95px 10px 35px;
             }
 
             .container h2 {
@@ -114,6 +114,11 @@
 
             .container p {
                 text-align: left;
+            }
+
+            .container a {
+                width: 100%;
+                text-align: center;
             }
         }
     </style>

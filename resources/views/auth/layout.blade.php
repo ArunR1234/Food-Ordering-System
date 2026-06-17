@@ -27,7 +27,8 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
+            padding: 24px 16px;
         }
 
         .icon, .box {
@@ -36,7 +37,7 @@
             padding: 45px 55px;
             border-radius: 15px;
             box-shadow: 0 0 20px rgba(255, 183, 3, 0.15);
-            width: 360px;
+            width: min(360px, 100%);
         }
 
         .icon h1, .box h2 {
@@ -180,6 +181,18 @@
         .forgot a:hover {
             color: #ffd166;
             text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .icon, .box {
+                padding: 32px 22px;
+            }
+
+            .register {
+                flex-wrap: wrap;
+                white-space: normal;
+                line-height: 1.5;
+            }
         }
         
         @yield('style')

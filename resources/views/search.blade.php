@@ -5,16 +5,16 @@
     <div class="menu-container">
         <h2>Search Menu</h2>
 
-        <form action="{{ route('search') }}" method="GET" class="search-bar" style="margin-bottom: 20px; display: flex; gap: 10px;">
-            <input type="text" name="query" value="{{ request('query') }}" placeholder="Search for a dish..." style="flex:1; padding:10px 15px; border-radius:25px; border:1px solid #FFD700; background:#1a1a1a; color:#fff;">
-            <button type="submit" class="add-menu-btn" style="padding:8px 18px;">Search</button>
-            <button type="button" class="add-menu-btn" style="padding:8px 18px;" onclick="window.location.href='{{ route('search') }}'">All</button>
+        <form action="{{ route('search') }}" method="GET" class="search-bar">
+            <input type="text" name="query" value="{{ request('query') }}" placeholder="Search for a dish...">
+            <button type="submit" class="add-menu-btn">Search</button>
+            <button type="button" class="add-menu-btn" onclick="window.location.href='{{ route('search') }}'">All</button>
         </form>
 
         @if ($menus->isEmpty())
             <p class="no-orders">No results found.</p>
         @else
-            <table>
+            <table class="responsive-card-table">
                 <thead>
                     <tr>
                         <th>Image</th>
@@ -25,13 +25,13 @@
                 <tbody>
                     @foreach ($menus as $menu)
                         <tr>
-                            <td>
+                            <td data-label="Image">
                                 @if ($menu->image)
                                     <img src="{{ asset($menu->image) }}" alt="{{ $menu->name }}">
                                 @endif
                             </td>
-                            <td>{{ $menu->name }}</td>
-                            <td>₹{{ number_format($menu->price, 2) }}</td>
+                            <td data-label="Menu Name">{{ $menu->name }}</td>
+                            <td data-label="Price">₹{{ number_format($menu->price, 2) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
@@ -62,6 +62,21 @@
             text-align: center;
             color: #ccc;
             margin-top: 20px;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 10px 15px;
+            border-radius: 25px;
+            border: 1px solid #FFD700;
+            background: #1a1a1a;
+            color: #fff;
         }
 
         table {

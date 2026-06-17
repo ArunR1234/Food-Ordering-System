@@ -66,16 +66,25 @@ class CartController extends Controller
     }
 
     public function liveUpdate(Request $request)
-{
-    $userId = Session::get('user_id');
-    $cartItem = Cart::where('id', $request->id)->where('user_id', $userId)->first();
+    {
+        $userId = Session::get('user_id');
+        $quantity = max(1, (int) $request->quantity);
+        $cartItem = Cart::where('id', $request->id)->where('user_id', $userId)->first();
 
-    if ($cartItem) {
-        $cartItem->update(['quantity' => $request->quantity]);
-        return redirect()->back();
+        if ($cartItem) {
+            $cartItem->update(['quantity' => $quantity]);
+
+            if ($request->ajax() || $request->expectsJson()) {
+                return response()->json([
+                    'success' => 'Cart updated',
+                    'quantity' => $quantity,
+                ]);
+            }
+
+            return redirect()->back()->with('success', 'Cart updated');
+        }
+
+        return response()->json(['error' => 'Item not found'], 404);
     }
-
-    return response()->json(['error' => 'Item not found'], 404);
-}
 
 }

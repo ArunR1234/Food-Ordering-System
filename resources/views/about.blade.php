@@ -7,15 +7,15 @@
             background-color: #0d0d0d;
             color: #fff;
             font-family: 'Open Sans', sans-serif;
-            height: 100vh;
-            overflow: hidden;
+            min-height: 100vh;
+            overflow-x: hidden;
         }
 
         .about-section {
-            margin: 25vh auto 100px auto;
+            margin: 0 auto;
             max-width: 1000px;
             text-align: center;
-            padding: 20px;
+            padding: 150px 20px 80px;
         }
 
         .about-section h2 {
@@ -38,8 +38,7 @@
 
         @media (max-width: 768px) {
             .about-section {
-                margin: 18vh auto;
-                padding: 10px;
+                padding: 120px 16px 50px;
             }
 
             .about-section h2 {
@@ -48,6 +47,16 @@
 
             .about-section p {
                 font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .about-section h2 {
+                font-size: 1.75rem;
+            }
+
+            .about-section p {
+                font-size: 0.95rem;
             }
         }
     </style>

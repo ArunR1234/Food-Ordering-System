@@ -117,7 +117,7 @@
             <a href="{{ route('addmenu') }}" class="add-menu-btn">Add Menu</a>
         </div>
 
-        <table>
+        <table class="responsive-card-table">
             <thead>
                 <tr>
                     <th>Image</th>
@@ -129,14 +129,14 @@
             <tbody>
                 @foreach ($menus as $menu)
                     <tr>
-                        <td>
+                        <td data-label="Image">
                             @if ($menu->image)
                                 <img src="{{ asset($menu->image) }}" alt="{{ $menu->name }}">
                             @endif
                         </td>
-                        <td>{{ $menu->name }}</td>
-                        <td>₹{{ $menu->price }}</td>
-                        <td>
+                        <td data-label="Menu Name">{{ $menu->name }}</td>
+                        <td data-label="Price">₹{{ $menu->price }}</td>
+                        <td data-label="Actions">
                             <a href="{{ route('menuedit', $menu->id) }}" class="action-btn edit-btn">Edit</a>
                             <a href="{{ route('menudelete', $menu->id) }}" class="action-btn delete-btn">Delete</a>
                         </td>

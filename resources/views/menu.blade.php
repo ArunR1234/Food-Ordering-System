@@ -102,7 +102,7 @@
         .card {
             background: #111;
             border-radius: 12px;
-            width: 220px;
+            width: min(220px, 100%);
             padding: 15px;
             text-align: center;
             transition: transform 0.3s, box-shadow 0.3s;
@@ -152,18 +152,32 @@
         }
 
         @media (max-width: 768px) {
+            body {
+                padding-top: 92px;
+            }
+
+            .top-bar {
+                padding: 16px;
+            }
+
             .card {
-                width: 45%;
+                width: calc(50% - 16px);
             }
 
             .search-box input {
-                width: 150px;
+                width: min(220px, 48vw);
             }
         }
 
         @media (max-width: 480px) {
+            .card-container {
+                gap: 18px;
+                padding: 18px;
+            }
+
             .card {
-                width: 90%;
+                width: 100%;
+                max-width: 320px;
             }
 
             .search-area {
@@ -175,6 +189,13 @@
             .search-box {
                 width: 100%;
                 justify-content: center;
+                padding: 8px;
+            }
+
+            .search-box input {
+                flex: 1;
+                min-width: 0;
+                width: auto;
             }
 
             .back-btn {

@@ -8,7 +8,7 @@
         @if ($orders->isEmpty())
             <p class="no-orders">No orders found.</p>
         @else
-            <table class="orders-table">
+            <table class="orders-table responsive-card-table">
                 <thead>
                     <tr>
                         <th>Customer</th>
@@ -23,18 +23,18 @@
                 <tbody>
                     @foreach ($orders as $order)
                         <tr>
-                            <td>{{ $order->user->name }}</td>
-                            <td>
+                            <td data-label="Customer">{{ $order->user->name }}</td>
+                            <td data-label="Items">
                                 <ul>
                                     @foreach ($order->items as $item)
                                         <li>{{ $item->menu->name ?? 'Deleted Item' }} × {{ $item->quantity }}</li>
                                     @endforeach
                                 </ul>
                             </td>
-                            <td class="capitalize">{{ $order->status }}</td>
-                            <td>{{ $order->created_at->format('d M Y') }}</td>
-                            <td>{{ $order->created_at->format('h:i A') }}</td>
-                            <td class="user-actions">
+                            <td data-label="Status" class="capitalize">{{ $order->status }}</td>
+                            <td data-label="Date">{{ $order->created_at->format('d M Y') }}</td>
+                            <td data-label="Time">{{ $order->created_at->format('h:i A') }}</td>
+                            <td data-label="Action" class="user-actions">
                                 <form action="{{ route('deleteorder', $order->id) }}" method="POST" style="display:inline;">
                                     @csrf
                                     @method('DELETE')

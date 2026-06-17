@@ -21,11 +21,12 @@
             font-family: 'Poppins', sans-serif;
             color: #e0e0e0;
             text-align: center;
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0;
+            padding: 110px 16px 40px;
         }
 
         .game-container {
@@ -34,7 +35,7 @@
             border-radius: 20px;
             box-shadow: 0 0 15px rgba(255, 215, 130, 0.05), inset 0 0 10px rgba(255, 215, 130, 0.02);
             padding: 40px 30px;
-            width: 360px;
+            width: min(360px, 100%);
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
@@ -165,6 +166,25 @@
             color: #ffcc66;
             font-weight: bold;
             text-shadow: 0 0 6px rgba(255, 204, 102, 0.4);
+        }
+
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 30px 18px;
+            }
+
+            h1 {
+                font-size: 1.55rem;
+            }
+
+            input {
+                width: 100%;
+            }
+
+            button,
+            .back-btn {
+                width: 100%;
+            }
         }
     </style>
 

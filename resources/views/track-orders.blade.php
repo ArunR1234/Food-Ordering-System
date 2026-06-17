@@ -143,7 +143,7 @@
         @media (max-width: 600px) {
             .container {
                 padding: 20px;
-                margin: 80px 10px;
+                margin: 95px 10px 35px;
             }
 
             .order-card {
@@ -152,6 +152,12 @@
 
             .order-card h3 {
                 font-size: 1rem;
+                line-height: 1.45;
+            }
+
+            .order-card a {
+                width: 100%;
+                text-align: center;
             }
         }
     </style>

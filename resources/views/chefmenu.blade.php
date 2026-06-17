@@ -190,6 +190,10 @@
 
         /* Responsive */
         @media (max-width: 600px) {
+            body {
+                padding-top: 135px;
+            }
+
             .navbar {
                 flex-direction: column;
                 padding: 15px 20px;
@@ -209,12 +213,51 @@
                 margin: 5px;
             }
 
+            .menu-container {
+                width: calc(100% - 24px);
+                margin: 24px auto;
+                padding: 20px;
+                overflow-x: auto;
+            }
+
             .search-bar {
                 flex-direction: column;
             }
 
             .search-btn {
                 width: 100%;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+                min-width: 0;
+                white-space: nowrap;
+            }
+
+            thead,
+            tbody {
+                display: table;
+                width: 100%;
+                min-width: 520px;
+            }
+
+            tr {
+                display: table-row;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .nav-right {
+                width: 100%;
+                display: flex;
+                gap: 8px;
+            }
+
+            .nav-right button {
+                flex: 1;
+                margin: 0;
+                padding: 9px 10px;
             }
         }
     </style>

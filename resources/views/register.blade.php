@@ -27,7 +27,8 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
+            padding: 24px 16px;
         }
 
         .icon {
@@ -36,7 +37,7 @@
             padding: 45px 55px;
             border-radius: 15px;
             box-shadow: 0 0 20px rgba(255, 183, 3, 0.15);
-            width: 360px;
+            width: min(360px, 100%);
         }
 
         .icon h1 {
@@ -146,6 +147,16 @@
         .material-icons {
             color: #ffb703;
             font-size: 18px;
+        }
+
+        @media (max-width: 480px) {
+            .icon {
+                padding: 32px 22px;
+            }
+
+            .register {
+                line-height: 1.5;
+            }
         }
     </style>
 </head>

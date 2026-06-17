@@ -28,7 +28,7 @@
             padding: 0;
             font-family: 'Open Sans', sans-serif;
             background: url("{{ asset('image/bg.png') }}") no-repeat center center/cover;
-            height: 100vh;
+            min-height: 100vh;
             overflow-x: hidden;
             position: relative;
         }
@@ -43,13 +43,12 @@
 
         .hero {
             position: relative;
-            height: 100vh;
+            min-height: 100vh;
             width: 100%;
             display: flex;
             align-items: center;
             justify-content: flex-start;
-            padding-left: 5%;
-            margin-left: -35px;
+            padding: 110px 5% 60px;
             z-index: 1;
         }
 
@@ -109,14 +108,14 @@
 
         @media (max-width: 1024px) {
             .hero {
-                padding-left: 3%;
+                padding-inline: 3%;
             }
         }
 
         @media (max-width: 768px) {
             .hero {
                 justify-content: center;
-                padding: 0 5%;
+                padding: 110px 5% 60px;
                 text-align: center;
                 margin-left: 0;
             }
@@ -131,6 +130,22 @@
 
             .button-group {
                 justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-content h2 {
+                font-size: 2rem;
+            }
+
+            .hero-content p {
+                font-size: 0.92rem;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+                padding: 12px 20px;
             }
         }
     </style>

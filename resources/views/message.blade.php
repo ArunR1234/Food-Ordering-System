@@ -8,7 +8,7 @@
         @if ($messages->isEmpty())
             <p class="no-orders">No messages found.</p>
         @else
-            <table class="orders-table">
+            <table class="orders-table responsive-card-table">
                 <thead>
                     <tr>
                         <th>Name</th>
@@ -21,11 +21,11 @@
                 <tbody>
                     @foreach ($messages as $msg)
                         <tr>
-                            <td>{{ $msg->name }}</td>
-                            <td>{{ $msg->email }}</td>
-                            <td>{{ $msg->message }}</td>
-                            <td>{{ $msg->created_at->format('d M Y h:i A') }}</td>
-                            <td class="user-actions">
+                            <td data-label="Name">{{ $msg->name }}</td>
+                            <td data-label="Email">{{ $msg->email }}</td>
+                            <td data-label="Message">{{ $msg->message }}</td>
+                            <td data-label="Date">{{ $msg->created_at->format('d M Y h:i A') }}</td>
+                            <td data-label="Action" class="user-actions">
                                 <form action="{{ route('messages.delete', $msg->id) }}" method="POST" style="display:inline;">
                                     @csrf
                                     @method('DELETE')
