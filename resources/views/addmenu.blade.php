@@ -29,7 +29,8 @@
 
         input[type="text"],
         input[type="number"],
-        input[type="file"] {
+        input[type="file"],
+        select {
             width: 100%;
             padding: 10px;
             margin-bottom: 15px;
@@ -85,10 +86,18 @@
         <form action="{{ route('menustore') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <label for="name">Menu Name</label>
-            <input type="text" name="name" id="name" placeholder="Enter menu name">
+            <input type="text" name="name" id="name" placeholder="Enter menu name" value="{{ old('name') }}">
+
+            <label for="category">Category</label>
+            <select name="category" id="category" required>
+                <option value="">Select category</option>
+                @foreach (['General', 'Starters', 'Main Course', 'Biryani', 'Pizza', 'Burger', 'Desserts', 'Drinks', 'Specials'] as $category)
+                    <option value="{{ $category }}" @selected(old('category') === $category)>{{ $category }}</option>
+                @endforeach
+            </select>
 
             <label for="price">Price (₹)</label>
-            <input type="number" name="price" id="price" placeholder="Enter price" step="0.01">
+            <input type="number" name="price" id="price" placeholder="Enter price" step="0.01" value="{{ old('price') }}">
 
             <label for="image">Menu Image</label>
             <input type="file" name="image" id="image">

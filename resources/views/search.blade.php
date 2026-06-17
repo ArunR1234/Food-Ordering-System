@@ -19,6 +19,7 @@
                     <tr>
                         <th>Image</th>
                         <th>Menu Name</th>
+                        <th>Category</th>
                         <th>Price (₹)</th>
                     </tr>
                 </thead>
@@ -31,6 +32,7 @@
                                 @endif
                             </td>
                             <td data-label="Menu Name">{{ $menu->name }}</td>
+                            <td data-label="Category">{{ $menu->category ?? 'General' }}</td>
                             <td data-label="Price">₹{{ number_format($menu->price, 2) }}</td>
                         </tr>
                     @endforeach

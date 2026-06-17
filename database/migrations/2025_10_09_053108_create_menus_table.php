@@ -13,6 +13,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('user_id')->nullable();
             $table->string('name');
+            $table->string('category')->default('General');
             $table->string('image')->nullable();
             $table->decimal('price', 8, 2);
             $table->timestamps();

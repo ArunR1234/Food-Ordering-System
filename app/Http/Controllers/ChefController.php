@@ -150,8 +150,11 @@ public function chefmenu(Request $request)
     $query = $request->input('query');
 
     $menus = \App\Models\Menu::when($query, function ($q) use ($query) {
-        $q->where('name', 'like', "%{$query}%");
-    })->get();
+        $q->where(function ($inner) use ($query) {
+            $inner->where('name', 'like', "%{$query}%")
+                ->orWhere('category', 'like', "%{$query}%");
+        });
+    })->orderBy('category')->orderBy('name')->get();
 
     return view('chefmenu', compact('menus'));
 }

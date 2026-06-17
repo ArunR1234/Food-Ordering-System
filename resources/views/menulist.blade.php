@@ -122,6 +122,7 @@
                 <tr>
                     <th>Image</th>
                     <th>Menu Name</th>
+                    <th>Category</th>
                     <th>Price (₹)</th>
                     <th>Actions</th>
                 </tr>
@@ -135,6 +136,7 @@
                             @endif
                         </td>
                         <td data-label="Menu Name">{{ $menu->name }}</td>
+                        <td data-label="Category">{{ $menu->category ?? 'General' }}</td>
                         <td data-label="Price">₹{{ $menu->price }}</td>
                         <td data-label="Actions">
                             <a href="{{ route('menuedit', $menu->id) }}" class="action-btn edit-btn">Edit</a>

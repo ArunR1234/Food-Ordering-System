@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\menu;
+use App\Models\menu as Menu;
 use Illuminate\Support\Facades\Session;
 
 use Illuminate\Support\Facades\File;
@@ -12,7 +12,7 @@ class MenuListController extends Controller
 {
     public function menulist()
     {
-        $menus = menu::all();
+        $menus = Menu::orderBy('category')->orderBy('name')->get();
         return view('menulist', compact('menus'));
     }
 
@@ -28,6 +28,7 @@ class MenuListController extends Controller
     {
         $request->validate([
             'name'  => 'required|string|max:255|',
+            'category' => 'required|string|max:100',
             'price' => 'required|numeric|min:1',
             'image' => 'required|nullable|image|mimes:jpg,jpeg,png|max:10240',
         ]);
@@ -40,7 +41,7 @@ class MenuListController extends Controller
             $filePath = 'uploads/menus/' . $fileName;
         }
 
-         $exist = menu::where('name', $request->name)->first();
+         $exist = Menu::where('name', $request->name)->first();
          if ($exist) {
                return redirect()->back()->with('error', 'This menu item already exists');
         }
@@ -48,6 +49,7 @@ class MenuListController extends Controller
 
         Menu::create([
             'name'  => $request->name,
+            'category' => $request->category,
             'price' => $request->price,
             'image' => $filePath,
         ]);
@@ -59,7 +61,7 @@ class MenuListController extends Controller
 
     public function menuedit($id)
     {
-        $menu = menu::find($id);
+        $menu = Menu::find($id);
         return view('editmenu', compact('menu'));
     }
 
@@ -67,15 +69,16 @@ class MenuListController extends Controller
 
     public function menuupdate(Request $request, $id)
     {
-        $menu = menu::find($id);
+        $menu = Menu::find($id);
 
        $request->validate([
             'name'  => 'required|string|max:255|',
+            'category' => 'required|string|max:100',
             'price' => 'required|numeric|min:1',
             'image' => 'nullable|image|mimes:jpg,jpeg,png|max:10240',
         ]);
 
-        $existingMenu = menu::where('name', $request->name)->where('id', '!=', $menu->id)->first();
+        $existingMenu = Menu::where('name', $request->name)->where('id', '!=', $menu->id)->first();
 
         if ($existingMenu) {
         return redirect()->back()->with('error', 'This Item already exists');
@@ -96,6 +99,7 @@ class MenuListController extends Controller
 
         $menu->update([
             'name'  => $request->name,
+            'category' => $request->category,
             'price' => $request->price,
             'image' => $filePath,
         ]);

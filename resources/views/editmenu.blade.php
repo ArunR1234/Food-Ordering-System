@@ -28,7 +28,8 @@
 
         input[type="text"],
         input[type="number"],
-        input[type="file"] {
+        input[type="file"],
+        select {
             width: 100%;
             padding: 10px;
             margin-bottom: 15px;
@@ -90,7 +91,15 @@
             @csrf
 
             <label>Menu Name</label>
-            <input type="text" name="name" value="{{ $menu->name }}" required>
+            <input type="text" name="name" value="{{ old('name', $menu->name) }}" required>
+
+            <label>Category</label>
+            <select name="category" required>
+                <option value="">Select category</option>
+                @foreach (['General', 'Starters', 'Main Course', 'Biryani', 'Pizza', 'Burger', 'Desserts', 'Drinks', 'Specials'] as $category)
+                    <option value="{{ $category }}" @selected(old('category', $menu->category ?? 'General') === $category)>{{ $category }}</option>
+                @endforeach
+            </select>
 
             <label>Price (₹)</label>
             <input type="number" name="price" value="{{ $menu->price }}" step="0.01" required>

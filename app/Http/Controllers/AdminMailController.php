@@ -11,17 +11,19 @@ class AdminMailController extends Controller
 {
     public function showForm()
     {
-        $users = Users::select('id', 'email')->get();
-        return view('sendMail', compact('users'));
+        $users = Users::select('id', 'name', 'email', 'role')->orderBy('name')->get();
+        $totalUsers = $users->count();
+
+        return view('sendMail', compact('users', 'totalUsers'));
     }
     
 
     public function sendMail(Request $request)
     {
         $request->validate([
-            'email' => 'required',
+            'email' => 'required|string',
             'subject' => 'required|string|max:255',
-            'message' => 'required|string',
+            'message' => 'required|string|max:5000',
         ]);
 
         $details = [
