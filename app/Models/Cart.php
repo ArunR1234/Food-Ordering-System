@@ -4,13 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class cart extends Model
+class Cart extends Model
 {
-    protected $fillable = ['menu_id', 'quantity','user_id'];
+    protected $table = 'carts';
+
+    protected $fillable = ['menu_id', 'quantity', 'user_id'];
 
     public function menu()
     {
-        return $this->belongsTo(menu::class);
+        return $this->belongsTo(Menu::class);
     }
 
     public function user()

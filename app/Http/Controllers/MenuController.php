@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\menu as Menu;
+use App\Models\Cart;
+use App\Models\Menu;
 
 class MenuController extends Controller
 {
@@ -15,7 +16,7 @@ class MenuController extends Controller
         $userId = session()->get('user_id');
         $cartItems = [];
         if ($userId) {
-            $cartItems = \App\Models\cart::where('user_id', $userId)->pluck('quantity', 'menu_id')->toArray();
+            $cartItems = Cart::where('user_id', $userId)->pluck('quantity', 'menu_id')->toArray();
         }
 
         return view('menu', compact('menus', 'categories', 'cartItems'));
@@ -30,7 +31,7 @@ class MenuController extends Controller
         $userId = session()->get('user_id');
         $cartItems = [];
         if ($userId) {
-            $cartItems = \App\Models\cart::where('user_id', $userId)->pluck('quantity', 'menu_id')->toArray();
+            $cartItems = Cart::where('user_id', $userId)->pluck('quantity', 'menu_id')->toArray();
         }
 
         return view('menu', compact('menus', 'categories', 'cartItems'));

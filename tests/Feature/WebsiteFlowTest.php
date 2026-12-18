@@ -6,7 +6,7 @@ use App\Models\Chef;
 use App\Models\ContactMessage;
 use App\Models\Order;
 use App\Models\Users;
-use App\Models\menu as Menu;
+use App\Models\Menu;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
