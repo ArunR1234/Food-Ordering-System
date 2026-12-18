@@ -17,7 +17,7 @@
             color: #FFD700;
             text-align: center;
             margin-bottom: 20px;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             font-size: 2rem;
         }
 
@@ -91,10 +91,10 @@
             @csrf
 
             <label for="name">Name</label>
-            <input type="text" name="name" id="name" value="{{ $chef->name }}">
+            <input type="text" name="name" id="name" value="{{ old('name', $chef->name) }}" required>
 
             <label for="role">Role</label>
-            <input type="text" name="role" id="role" value="{{ $chef->role }}">
+            <input type="text" name="role" id="role" value="{{ old('role', $chef->role) }}" required>
 
             <label>Current Image</label>
             @if ($chef->image)
@@ -115,14 +115,14 @@
 
     <script>
         @if (session('error'))
-            toastr.error("{{ session('error') }}");
+            toastr.error(@json(session('error')));
         @endif
         @if (session('success'))
-            toastr.success("{{ session('success') }}");
+            toastr.success(@json(session('success')));
         @endif
 
         @foreach ($errors->all() as $error)
-            toastr.error("{{ $error }}");
+            toastr.error(@json($error));
         @endforeach
     </script>
 @endsection

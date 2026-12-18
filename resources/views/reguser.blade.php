@@ -15,7 +15,7 @@
 
         .user-list h2 {
             color: #FFD700;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             font-size: 1.5rem;
             font-weight: 700;
             margin: 0;
@@ -82,7 +82,7 @@
                     <th>ID</th>
                     <th>NAME</th>
                     <th>EMAIL</th>
-                    <th>ROLL</th>
+                    <th>ROLE</th>
                     <th>REGISTERED ON</th>
                     <th>ACTIONS</th>
                 </tr>
@@ -107,4 +107,13 @@
             </tbody>
         </table>
     </div>
+
+    <script>
+        @if (session('success'))
+            toastr.success(@json(session('success')));
+        @endif
+        @if (session('error'))
+            toastr.error(@json(session('error')));
+        @endif
+    </script>
 @endsection

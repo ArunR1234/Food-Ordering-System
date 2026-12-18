@@ -54,7 +54,7 @@
 
         .menu-container h2 {
             color: #FFD700;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             font-size: 1.5rem;
             font-weight: 700;
             margin-bottom: 20px;

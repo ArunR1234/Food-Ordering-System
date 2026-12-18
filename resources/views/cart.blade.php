@@ -31,7 +31,7 @@
         .cart-heading h2 {
             font-size: 36px;
             color: #ffb703;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             margin: 0;
         }
 
@@ -363,12 +363,21 @@
                     </thead>
                     <tbody>
                         @foreach ($cartItems as $item)
+                            @php
+                                $menuName = $item->menu?->name ?? 'Unavailable Item';
+                                $menuPrice = $item->menu?->price ?? 0;
+                                $menuImage = $item->menu?->image;
+                            @endphp
                             <tr>
                                 <td data-label="Image">
-                                    <img src="{{ asset($item->menu->image) }}" alt="{{ $item->menu->name }}">
+                                    @if ($menuImage)
+                                        <img src="{{ asset($menuImage) }}" alt="{{ $menuName }}">
+                                    @else
+                                        <span>No Image</span>
+                                    @endif
                                 </td>
-                                <td data-label="Product" class="product-name">{{ $item->menu->name }}</td>
-                                <td data-label="Price" class="price">&#8377;{{ $item->menu->price }}</td>
+                                <td data-label="Product" class="product-name">{{ $menuName }}</td>
+                                <td data-label="Price" class="price">&#8377;{{ $menuPrice }}</td>
                                 <td data-label="Quantity">
                                     <div class="qty-control">
                                         <button type="button" class="qty-btn decrease" aria-label="Decrease quantity">-</button>
@@ -377,7 +386,7 @@
                                         <button type="button" class="qty-btn increase" aria-label="Increase quantity">+</button>
                                     </div>
                                 </td>
-                                <td data-label="Subtotal" class="subtotal">&#8377;{{ $item->menu->price * $item->quantity }}</td>
+                                <td data-label="Subtotal" class="subtotal">&#8377;{{ $menuPrice * $item->quantity }}</td>
                                 <td data-label="Remove">
                                     <a href="{{ route('cartremove', $item->id) }}" class="remove-btn">Remove</a>
                                 </td>
@@ -475,13 +484,13 @@
             updateTotals();
 
             @if (session('error'))
-                toastr.error("{{ session('error') }}");
+                toastr.error(@json(session('error')));
             @endif
             @if (session('success'))
-                toastr.success("{{ session('success') }}");
+                toastr.success(@json(session('success')));
             @endif
             @foreach ($errors->all() as $error)
-                toastr.error("{{ $error }}");
+                toastr.error(@json($error));
             @endforeach
         });
     </script>

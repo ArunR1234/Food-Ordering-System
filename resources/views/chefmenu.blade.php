@@ -51,7 +51,7 @@
             font-weight: 700;
             display: flex;
             align-items: center;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             gap: 10px;
         }
 
@@ -94,7 +94,7 @@
 
         .menu-container h2 {
             color: var(--primary);
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             font-size: 1.8rem;
             font-weight: 700;
             margin-bottom: 25px;

@@ -17,7 +17,7 @@
             color: #FFD700;
             text-align: center;
             margin-bottom: 20px;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             font-size: 2rem;
         }
 
@@ -84,13 +84,13 @@
         <form action="{{ route('admin.chefs.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <label for="name">Name</label>
-            <input type="text" name="name" id="name" placeholder="Enter chef name">
+            <input type="text" name="name" id="name" placeholder="Enter chef name" value="{{ old('name') }}" required>
 
             <label for="role">Role</label>
-            <input type="text" name="role" id="role" placeholder="Enter chef role">
+            <input type="text" name="role" id="role" placeholder="Enter chef role" value="{{ old('role') }}" required>
 
             <label for="image">Chef Image</label>
-            <input type="file" name="image" id="image" accept="image/*">
+            <input type="file" name="image" id="image" accept="image/*" required>
 
             <div class="btn-container">
                 <button type="submit" class="submit-btn">Save Chef</button>
@@ -101,14 +101,14 @@
 
     <script>
         @if (session('error'))
-            toastr.error("{{ session('error') }}");
+            toastr.error(@json(session('error')));
         @endif
         @if (session('success'))
-            toastr.success("{{ session('success') }}");
+            toastr.success(@json(session('success')));
         @endif
 
         @foreach ($errors->all() as $error)
-            toastr.error("{{ $error }}");
+            toastr.error(@json($error));
         @endforeach
     </script>
 @endsection

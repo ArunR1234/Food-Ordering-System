@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Order;
-use Twilio\Rest\Client;
 
 class OrderController extends Controller
 {
@@ -12,6 +11,22 @@ class OrderController extends Controller
     {
         $orders = Order::with(['user', 'items.menu'])->orderBy('created_at', 'desc')->get();
         return view('order', compact('orders'));
+    }
+
+    public function updateStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:pending,preparing,ready',
+        ]);
+
+        $order = Order::findOrFail($id);
+        $order->update(['status' => $request->status]);
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['success' => true]);
+        }
+
+        return back()->with('success', 'Order status updated successfully');
     }
 
     public function deleteorder($id)

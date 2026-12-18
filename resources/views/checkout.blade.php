@@ -22,7 +22,7 @@
         h2 {
             text-align: center;
             color: #ffb703;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             font-size: 36px;
             margin-bottom: 30px;
         }
@@ -213,12 +213,23 @@
                 </thead>
                 <tbody>
                     @foreach ($cartItems as $item)
+                        @php
+                            $menuName = $item->menu?->name ?? 'Unavailable Item';
+                            $menuPrice = $item->menu?->price ?? 0;
+                            $menuImage = $item->menu?->image;
+                        @endphp
                         <tr>
-                            <td data-label="Image"><img src="{{ asset($item->menu->image) }}" alt="{{ $item->menu->name }}"></td>
-                            <td data-label="Product">{{ $item->menu->name }}</td>
-                            <td data-label="Price">&#8377;{{ $item->menu->price }}</td>
+                            <td data-label="Image">
+                                @if ($menuImage)
+                                    <img src="{{ asset($menuImage) }}" alt="{{ $menuName }}">
+                                @else
+                                    <span>No Image</span>
+                                @endif
+                            </td>
+                            <td data-label="Product">{{ $menuName }}</td>
+                            <td data-label="Price">&#8377;{{ $menuPrice }}</td>
                             <td data-label="Quantity">{{ $item->quantity }}</td>
-                            <td data-label="Subtotal">&#8377;{{ $item->menu->price * $item->quantity }}</td>
+                            <td data-label="Subtotal">&#8377;{{ $menuPrice * $item->quantity }}</td>
                         </tr>
                     @endforeach
                 </tbody>

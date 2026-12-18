@@ -8,19 +8,15 @@
     <title>@yield('title')</title>
 
 
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Open+Sans:wght@300;400;500;600;700&family=Poppins:wght@400;600&display=swap"
         rel="stylesheet">
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=chat" />
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
     <style>
@@ -445,15 +441,17 @@
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
+                        "Accept": "application/json",
                         "X-CSRF-TOKEN": "{{ csrf_token() }}"
                     },
                     body: JSON.stringify({
                         message: message
                     })
                 })
-                .then(response => {
-                    if (!response.ok) throw new Error("Network response was not ok");
-                    return response.json();
+                .then(async response => {
+                    const data = await response.json().catch(() => null);
+                    if (!response.ok || !data) throw new Error("Network response was not ok");
+                    return data;
                 })
                 .then(data => appendMessage(data.message, "bot"))
                 .catch(error => {
@@ -481,7 +479,7 @@
         let isDragging = false;
         let offsetX, offsetY;
 
-        chatHeader = document.getElementById("chat-header");
+        const chatHeader = document.getElementById("chat-header");
 
         chatHeader.style.cursor = "move";
 
@@ -654,7 +652,7 @@
 
         .logo {
             color: #fcbf49;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
         }
 
         @media (max-width: 820px) {

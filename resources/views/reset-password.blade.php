@@ -90,13 +90,13 @@
 
     <script>
         @if (session('success'))
-            toastr.success("{{ session('success') }}");
+            toastr.success(@json(session('success')));
         @endif
         @if (session('error'))
-            toastr.error("{{ session('error') }}");
+            toastr.error(@json(session('error')));
         @endif
         @foreach ($errors->all() as $error)
-            toastr.error("{{ $error }}");
+            toastr.error(@json($error));
         @endforeach
     </script>
 </body>

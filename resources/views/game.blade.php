@@ -44,7 +44,7 @@
         }
 
         h1 {
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             color: #ffcc66;
             font-size: 1.9rem;
             letter-spacing: 2px;

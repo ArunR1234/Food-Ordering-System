@@ -14,7 +14,11 @@ class CartController extends Controller
     {
         $userId = Session::get('user_id');
 
-        $cartItems = Cart::with('menu')->where('user_id', $userId) ->get();
+        $cartItems = Cart::with('menu')
+            ->where('user_id', $userId)
+            ->get()
+            ->filter(fn($item) => $item->menu !== null)
+            ->values();
 
         $total = $cartItems->sum(fn($item) => $item->menu->price * $item->quantity);
 
@@ -57,6 +61,22 @@ class CartController extends Controller
     }
 
 
+    public function cartupdate(Request $request)
+    {
+        $userId = Session::get('user_id');
+        $quantities = $request->input('quantities', []);
+
+        if (is_array($quantities)) {
+            foreach ($quantities as $cartId => $quantity) {
+                Cart::where('id', (int) $cartId)
+                    ->where('user_id', $userId)
+                    ->update(['quantity' => max(1, (int) $quantity)]);
+            }
+        }
+
+        return redirect()->route('cart')->with('success', 'Cart updated');
+    }
+
     public function cartremove($id)
     {
         $userId = session()->get('user_id');
@@ -68,6 +88,11 @@ class CartController extends Controller
     public function liveUpdate(Request $request)
     {
         $userId = Session::get('user_id');
+        $request->validate([
+            'id' => 'required|integer',
+            'quantity' => 'required|integer|min:1',
+        ]);
+
         $quantity = max(1, (int) $request->quantity);
         $cartItem = Cart::where('id', $request->id)->where('user_id', $userId)->first();
 

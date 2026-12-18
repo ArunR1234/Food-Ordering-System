@@ -17,7 +17,7 @@
             color: #FFD700;
             text-align: center;
             margin-bottom: 20px;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             font-size: 2rem;
         }
 
@@ -86,7 +86,7 @@
         <form action="{{ route('menustore') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <label for="name">Menu Name</label>
-            <input type="text" name="name" id="name" placeholder="Enter menu name" value="{{ old('name') }}">
+            <input type="text" name="name" id="name" placeholder="Enter menu name" value="{{ old('name') }}" required>
 
             <label for="category">Category</label>
             <select name="category" id="category" required>
@@ -97,10 +97,10 @@
             </select>
 
             <label for="price">Price (₹)</label>
-            <input type="number" name="price" id="price" placeholder="Enter price" step="0.01" value="{{ old('price') }}">
+            <input type="number" name="price" id="price" placeholder="Enter price" step="0.01" min="1" value="{{ old('price') }}" required>
 
             <label for="image">Menu Image</label>
-            <input type="file" name="image" id="image">
+            <input type="file" name="image" id="image" accept="image/*" required>
 
             <div class="btn-container">
                 <button type="submit" class="submit-btn">Add Menu</button>
@@ -111,14 +111,14 @@
 
     <script>
         @if (session('error'))
-            toastr.error("{{ session('error') }}");
+            toastr.error(@json(session('error')));
         @endif
         @if (session('success'))
-            toastr.success("{{ session('success') }}");
+            toastr.success(@json(session('success')));
         @endif
 
         @foreach ($errors->all() as $error)
-            toastr.error("{{ $error }}");
+            toastr.error(@json($error));
         @endforeach
     </script>
 @endsection

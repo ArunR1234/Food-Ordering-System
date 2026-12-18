@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use App\Models\users;
+use App\Models\Users;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\UserNotificationMail;
 
@@ -64,20 +66,18 @@ class LoginController extends Controller
     public function regstore(Request $request){
 
         $request->validate([
-            'name'     => 'required|string|max:50',
-            'email'    => 'required|email|regex:/^[\w\.-]+@[\w\.-]+\.com$/',
+            'name'     => 'required|string|max:100',
+            'email'    => 'required|email|max:150|unique:users,email',
             'password' => 'required|min:6',
-             'role'     => 'required|in:admin,chef,customer',
+            'role'     => 'required|in:admin,chef,customer',
         ]);
 
-        if(Users::where('email', $request->email)->exists()){
-            return redirect()->back()->with('error', 'Email already exists.');
-        }
-
-
-        $data = $request->only(['name', 'email', 'role']);
-        $data['password'] = Hash::make($request->password);
-
+        $data = [
+            'name' => trim($request->name),
+            'email' => strtolower(trim($request->email)),
+            'role' => $request->role,
+            'password' => Hash::make($request->password),
+        ];
 
         Users::create($data);
 
@@ -156,10 +156,17 @@ public function sendResetLink(Request $request)
     $details = [
         'subject' => 'Password Reset Link',
         'title' => 'Reset Your Password',
-        'body' => "Click the link below to reset your password:<br><a href='$link'>$link</a>"
+        'body' => 'Click the button below to reset your password. This link expires in 60 minutes.',
+        'action_url' => $link,
+        'action_text' => 'Reset Password',
     ];
 
-    Mail::to($request->email)->send(new UserNotificationMail($details));
+    try {
+        Mail::to($request->email)->send(new UserNotificationMail($details));
+    } catch (\Throwable $e) {
+        Log::error('Password reset email failed', ['email' => $request->email, 'error' => $e->getMessage()]);
+        return back()->with('error', 'Unable to send reset email right now. Please check mail configuration.');
+    }
 
     return back()->with('success', 'Password reset link sent to your email.');
 }
@@ -184,6 +191,11 @@ public function updatePassword(Request $request)
 
     if (!$check) {
         return back()->with('error', 'Invalid or expired reset token.');
+    }
+
+    if ($check->created_at && Carbon::parse($check->created_at)->addMinutes(60)->isPast()) {
+        DB::table('password_resets')->where('email', $request->email)->delete();
+        return back()->with('error', 'Reset token has expired. Please request a new link.');
     }
 
     $user = Users::where('email', $request->email)->first();

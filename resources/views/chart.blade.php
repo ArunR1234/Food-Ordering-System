@@ -3,7 +3,7 @@
 
 @section('content')
     <div class="chart-container">
-        <h2 class="chart-title">Number of Orders in October</h2>
+        <h2 class="chart-title">Number of Orders in {{ $monthName ?? now()->format('F') }}</h2>
         <div id="container"></div>
     </div>
 
@@ -111,7 +111,7 @@
 
         .chart-title {
             text-align: center;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             color: #DAA520;
             margin-bottom: 20px;
             font-size: 1.5rem;

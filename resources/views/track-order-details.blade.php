@@ -6,10 +6,10 @@
         <h2>Order #{{ $order->id }} - Status: <span class="{{ $order->status }}">{{ ucfirst($order->status) }}</span></h2>
         <ul>
             @foreach ($order->items as $item)
-                <li>{{ $item->menu->name }} × {{ $item->quantity }} (₹{{ $item->menu->price }})</li>
+                <li>{{ $item->menu?->name ?? 'Deleted Item' }} × {{ $item->quantity }} (₹{{ $item->menu?->price ?? 0 }})</li>
             @endforeach
         </ul>
-        <p>Total: ₹{{ $order->items->sum(fn($i) => $i->menu->price * $i->quantity) }}</p>
+        <p>Total: ₹{{ $order->items->sum(fn($i) => ($i->menu?->price ?? 0) * $i->quantity) }}</p>
         <a href="{{ route('track.orders') }}">Back to Orders</a>
     </div>
 

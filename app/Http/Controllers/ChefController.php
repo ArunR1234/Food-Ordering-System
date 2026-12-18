@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\Chef;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class ChefController extends Controller
 {
@@ -14,7 +16,7 @@ class ChefController extends Controller
 
         $orders = Order::with(['user', 'items.menu'])->latest()->get();
         $readyOrders = Order::where('status', 'ready')->count();
-        $totalorders = order::count();
+        $totalorders = Order::count();
         $today = Carbon::today();
         $todaysOrders = Order::whereDate('created_at', $today)->count();
 
@@ -23,7 +25,11 @@ class ChefController extends Controller
 
    public function updateStatus(Request $request, $id)
 {
-    $order = Order::find($id);
+    $request->validate([
+        'status' => 'required|in:pending,preparing,ready',
+    ]);
+
+    $order = Order::findOrFail($id);
     $order->status = $request->status;
     $order->save();
 
@@ -66,19 +72,20 @@ public function create()
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required',
-            'role' => 'required',
-            'image' => 'required|nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'name' => 'required|string|max:255',
+            'role' => 'required|string|max:255',
+            'image' => 'required|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-         $exist = chef::where('name', $request->name)->first();
+         $exist = Chef::where('name', $request->name)->first();
          if ($exist) {
-               return redirect()->back()->with('error', 'The chef already exists');
+               return redirect()->back()->withInput()->with('error', 'The chef already exists');
         }
 
         $imageName = null;
         if ($request->hasFile('image')) {
-            $imageName = time() . '.' . $request->image->extension();
+            File::ensureDirectoryExists(public_path('images/chefs'));
+            $imageName = time() . '_' . Str::random(6) . '.' . $request->image->extension();
             $request->image->move(public_path('images/chefs'), $imageName);
         }
 
@@ -93,28 +100,32 @@ public function create()
 
 public function edit($id)
 {
-    $chef = Chef::find($id);
+    $chef = Chef::findOrFail($id);
     return view('edit', compact('chef'));
 }
 
     public function update(Request $request, $id)
     {
-        $chef = Chef::find($id);
+        $chef = Chef::findOrFail($id);
 
         $request->validate([
-            'name' => 'required',
-            'role' => 'required',
-            'image' => 'required|nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'name' => 'required|string|max:255',
+            'role' => 'required|string|max:255',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-         $existingMenu = chef::where('name', $request->name)->where('id', '!=', $chef->id)->first();
+         $existingMenu = Chef::where('name', $request->name)->where('id', '!=', $chef->id)->first();
 
         if ($existingMenu) {
-        return redirect()->back()->with('error', 'The chef already exists');
+        return redirect()->back()->withInput()->with('error', 'The chef already exists');
     }
 
         if ($request->hasFile('image')) {
-            $imageName = time() . '.' . $request->image->extension();
+            if ($chef->image && File::exists(public_path('images/chefs/' . $chef->image))) {
+                File::delete(public_path('images/chefs/' . $chef->image));
+            }
+            File::ensureDirectoryExists(public_path('images/chefs'));
+            $imageName = time() . '_' . Str::random(6) . '.' . $request->image->extension();
             $request->image->move(public_path('images/chefs'), $imageName);
             $chef->image = $imageName;
         }
@@ -130,9 +141,9 @@ public function edit($id)
 
     public function destroy($id)
     {
-        $chef = Chef::find($id);
-        if ($chef->image && file_exists(public_path('images/chefs/' . $chef->image))) {
-            unlink(public_path('images/chefs/' . $chef->image));
+        $chef = Chef::findOrFail($id);
+        if ($chef->image && File::exists(public_path('images/chefs/' . $chef->image))) {
+            File::delete(public_path('images/chefs/' . $chef->image));
         }
         $chef->delete();
         return redirect()->route('admin.chefs.index')->with('success', 'Chef deleted successfully!');

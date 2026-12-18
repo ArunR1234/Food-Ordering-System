@@ -26,6 +26,17 @@
                             <p style="margin: 0; color: #444444; font-size: 16px; line-height: 1.65; white-space: pre-line;">
                                 {{ $details['body'] }}
                             </p>
+                            @if (!empty($details['action_url']))
+                                <p style="margin: 20px 0 0;">
+                                    <a href="{{ $details['action_url'] }}"
+                                        style="display: inline-block; padding: 12px 22px; background: #DAA520; color: #111111; text-decoration: none; font-weight: 700; border-radius: 6px;">
+                                        {{ $details['action_text'] ?? 'Open Link' }}
+                                    </a>
+                                </p>
+                                <p style="margin: 12px 0 0; color: #666666; font-size: 13px; word-break: break-all;">
+                                    Or copy this link: <a href="{{ $details['action_url'] }}" style="color: #b5830b;">{{ $details['action_url'] }}</a>
+                                </p>
+                            @endif
                         </td>
                     </tr>
                     <tr>

@@ -19,7 +19,7 @@
         }
 
         .about-section h2 {
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             font-size: 2.8rem;
             color: #ffb703;
             margin-bottom: 20px;

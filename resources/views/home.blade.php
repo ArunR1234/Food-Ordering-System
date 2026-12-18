@@ -4,7 +4,7 @@
 @section('content')
     <section class="hero">
         <div class="hero-content">
-            <h2>Welcome {{ $user->name }}</h2>
+            <h2>Welcome {{ $user?->name ?? session('user_name', 'Guest') }}</h2>
             <p>
                 Discover a world of flavor, freshness, and warmth. From our kitchen to your table,
                 we bring you deliciously crafted dishes made with love and the finest ingredients.
@@ -61,7 +61,7 @@
         }
 
         .hero-content h2 {
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             font-size: 3rem;
             color: #ffb703;
             margin-bottom: 1rem;

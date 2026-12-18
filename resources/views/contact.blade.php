@@ -20,7 +20,7 @@
         }
 
         .contact-container h2 {
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             font-size: 2.8rem;
             color: #ffb703;
             margin-bottom: 20px;
@@ -120,22 +120,22 @@
 
         <form action="{{ route('contact.send') }}" method="post">
             @csrf
-            <input type="text" name="name" placeholder="Your Name">
-            <input type="email" name="email" placeholder="Your Email">
-            <textarea name="message" placeholder="Your Message"></textarea>
+            <input type="text" name="name" placeholder="Your Name" value="{{ old('name') }}" required>
+            <input type="email" name="email" placeholder="Your Email" value="{{ old('email') }}" required>
+            <textarea name="message" placeholder="Your Message" required>{{ old('message') }}</textarea>
             <button type="submit">Send Message</button>
         </form>
     </div>
     <script>
         @if (session('error'))
-            toastr.error("{{ session('error') }}");
+            toastr.error(@json(session('error')));
         @endif
         @if (session('success'))
-            toastr.success("{{ session('success') }}");
+            toastr.success(@json(session('success')));
         @endif
 
         @foreach ($errors->all() as $error)
-            toastr.error("{{ $error }}");
+            toastr.error(@json($error));
         @endforeach
     </script>
 @endsection

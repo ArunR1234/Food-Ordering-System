@@ -10,7 +10,7 @@ use App\Models\OrderItem;
 use App\Models\ContactMessage;
 use App\Models\Chef;
 use Carbon\Carbon;
-use DB;
+use Illuminate\Support\Facades\DB;
 
 class AdminController extends Controller
 {
@@ -25,7 +25,7 @@ class AdminController extends Controller
         $activeChefs = Users::where('role', 'chef')->count();
         $activecustomer = Users::where('role', 'customer')->count();
         $activeadmin = Users::where('role', 'admin')->count();
-        $totalorders = order::count();
+        $totalorders = Order::count();
         $totalmessages = ContactMessage::count();
         $ourchef = Chef::count();
         $readyOrders = Order::where('status', 'ready')->count();
@@ -43,6 +43,10 @@ class AdminController extends Controller
 
     public function deleteUser($id)
     {
+        if ((int) $id === (int) session('user_id')) {
+            return back()->with('error', 'You cannot delete your own active account.');
+        }
+
         Users::findOrFail($id)->delete();
         return back()->with('success', 'User deleted successfully');
     }
@@ -69,20 +73,23 @@ class AdminController extends Controller
                 DB::raw("COUNT(*) as count"),
                 DB::raw("DATE(created_at) as day")
             )
+            ->whereYear("created_at", date("Y"))
             ->whereMonth("created_at", date("m"))
             ->groupBy(DB::raw("DATE(created_at)"))
             ->orderBy("day")
             ->pluck("count", "day")
             ->toArray();
 
-    return view('chart',compact('order'));
+    $monthName = Carbon::now()->format('F');
+
+    return view('chart', compact('order', 'monthName'));
 }
 
 
 
   public function admintemplate()
 {
-    $user = users::all();
+    $user = Users::all();
     return view('admintemplate', compact('user'));
 }
 

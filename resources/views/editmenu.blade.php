@@ -17,7 +17,7 @@
             color: #FFD700;
             text-align: center;
             margin-bottom: 20px;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
         }
 
         label {
@@ -93,22 +93,30 @@
             <label>Menu Name</label>
             <input type="text" name="name" value="{{ old('name', $menu->name) }}" required>
 
+            @php
+                $categoryOptions = ['General', 'Starters', 'Main Course', 'Biryani', 'Pizza', 'Burger', 'Desserts', 'Drinks', 'Specials'];
+                $currentCategory = old('category', $menu->category ?? 'General');
+                if ($currentCategory && !in_array($currentCategory, $categoryOptions, true)) {
+                    $categoryOptions[] = $currentCategory;
+                }
+            @endphp
+
             <label>Category</label>
             <select name="category" required>
                 <option value="">Select category</option>
-                @foreach (['General', 'Starters', 'Main Course', 'Biryani', 'Pizza', 'Burger', 'Desserts', 'Drinks', 'Specials'] as $category)
-                    <option value="{{ $category }}" @selected(old('category', $menu->category ?? 'General') === $category)>{{ $category }}</option>
+                @foreach ($categoryOptions as $category)
+                    <option value="{{ $category }}" @selected($currentCategory === $category)>{{ $category }}</option>
                 @endforeach
             </select>
 
             <label>Price (₹)</label>
-            <input type="number" name="price" value="{{ $menu->price }}" step="0.01" required>
+            <input type="number" name="price" value="{{ old('price', $menu->price) }}" step="0.01" min="1" required>
 
             <label>Menu Image</label>
             @if ($menu->image)
                 <img src="{{ asset($menu->image) }}" width="80" class="menu-img-preview">
             @endif
-            <input type="file" name="image">
+            <input type="file" name="image" accept="image/*">
 
             <div class="btn-container">
                 <button type="submit" class="update-btn">Update Menu</button>
@@ -119,14 +127,14 @@
 
     <script>
         @if (session('error'))
-            toastr.error("{{ session('error') }}");
+            toastr.error(@json(session('error')));
         @endif
         @if (session('success'))
-            toastr.success("{{ session('success') }}");
+            toastr.success(@json(session('success')));
         @endif
 
         @foreach ($errors->all() as $error)
-            toastr.error("{{ $error }}");
+            toastr.error(@json($error));
         @endforeach
     </script>
 @endsection

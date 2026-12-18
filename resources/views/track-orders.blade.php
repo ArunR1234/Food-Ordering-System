@@ -15,10 +15,10 @@
                 </h3>
                 <ul>
                     @foreach ($order->items as $item)
-                        <li>{{ $item->menu->name }} × {{ $item->quantity }} (₹{{ $item->menu->price }})</li>
+                        <li>{{ $item->menu?->name ?? 'Deleted Item' }} × {{ $item->quantity }} (₹{{ $item->menu?->price ?? 0 }})</li>
                     @endforeach
                 </ul>
-                <p>Total: ₹{{ $order->items->sum(fn($i) => $i->menu->price * $i->quantity) }}</p>
+                <p>Total: ₹{{ $order->items->sum(fn($i) => ($i->menu?->price ?? 0) * $i->quantity) }}</p>
                 <a href="{{ route('track.details', $order->id) }}">View Details</a>
             </div>
         @empty
@@ -202,12 +202,27 @@
 
 
     <script>
+        function escapeHtml(text) {
+            return String(text ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         function fetchCustomerOrders() {
             $.ajax({
                 url: "{{ route('customer.fetchOrders') }}",
                 method: "GET",
                 success: function(orders) {
-                    orders.forEach(function(order) {
+                    if (!Array.isArray(orders)) return;
+
+                    if (orders.length > 0) {
+                        $('.empty-orders').remove();
+                    }
+
+                    orders.slice().reverse().forEach(function(order) {
                         let orderCard = $('#order-' + order.id);
 
                         if (orderCard.length) {
@@ -222,27 +237,29 @@
                                 setTimeout(() => statusSpan.removeClass('updated'), 1000);
                             }
                         } else {
-
                             let itemsHtml = '';
-                            order.items.forEach(function(item) {
+                            let total = 0;
+                            (order.items || []).forEach(function(item) {
+                                const name = item.menu ? item.menu.name : 'Deleted Item';
+                                const price = item.menu ? Number(item.menu.price) : 0;
+                                total += price * item.quantity;
                                 itemsHtml +=
-                                    `<li>${item.menu.name} × ${item.quantity} (₹${item.menu.price})</li>`;
+                                    `<li>${escapeHtml(name)} × ${item.quantity} (₹${price})</li>`;
                             });
-                            let total = order.items.reduce((sum, i) => sum + (i.menu.price * i
-                                .quantity), 0);
 
+                            let statusLabel = order.status.charAt(0).toUpperCase() + order.status.slice(1);
                             let orderHtml = `
                     <div class="order-card" id="order-${order.id}">
                         <h3>Order #${order.id} - Status:
-                            <span class="status ${order.status}" data-status="${order.status}">
-                                ${order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                            <span class="status ${escapeHtml(order.status)}" data-status="${escapeHtml(order.status)}">
+                                ${escapeHtml(statusLabel)}
                             </span>
                         </h3>
                         <ul>${itemsHtml}</ul>
                         <p>Total: ₹${total}</p>
                         <a href="/track-orders/${order.id}">View Details</a>
                     </div>`;
-                            $('#orders-container').append(orderHtml);
+                            $('#orders-container h2').after(orderHtml);
                         }
                     });
                 },

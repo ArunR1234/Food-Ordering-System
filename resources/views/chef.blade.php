@@ -49,7 +49,7 @@
 
         .navbar h1 {
             font-size: 1.9rem;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             letter-spacing: 1px;
         }
 
@@ -127,12 +127,12 @@
         .summary-card p {
             color: var(--text-muted);
             font-size: 1.1rem;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
         }
 
         .card h3 {
             color: var(--primary);
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
             font-size: 1.7rem;
             margin-bottom: 12px;
         }
@@ -146,7 +146,7 @@
         .card span {
             color: var(--text-muted);
             font-size: 1.1rem;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
         }
 
         /* Order Cards */
@@ -310,7 +310,7 @@
 
             <div class="card">
                 <h3>Today's Orders</h3>
-                <p>{{ $todaysOrders }}</p>
+                <p id="todays-orders-count">{{ $todaysOrders }}</p>
                 <span>Orders Today</span>
             </div>
 
@@ -322,11 +322,11 @@
                 @if ($order->status !== 'ready')
                     <div class="order-card" id="order-{{ $order->id }}" data-status="{{ $order->status }}">
                         <div class="order-header">
-                            <h2>Order #{{ $order->id }} — {{ $order->user->name }}</h2>
+                            <h2>Order #{{ $order->id }} — {{ $order->user?->name ?? 'Customer' }}</h2>
                         </div>
                         <ul class="order-items">
                             @foreach ($order->items as $item)
-                                <li>{{ $item->menu->name }} × {{ $item->quantity }}</li>
+                                <li>{{ $item->menu?->name ?? 'Deleted Item' }} × {{ $item->quantity }}</li>
                             @endforeach
                         </ul>
                         <div class="status-buttons">
@@ -344,6 +344,15 @@
     </div>
 
     <script>
+        function escapeHtml(text) {
+            return String(text ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         function setStatus(orderId, status) {
             if (status === 'ready' && !confirm("Are you sure this order is ready?")) return;
 
@@ -351,34 +360,47 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
+                        'Accept': 'application/json',
                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
                     },
                     body: JSON.stringify({
                         status: status
                     })
                 })
-                .then(res => res.json())
+                .then(res => {
+                    if (!res.ok) throw new Error('Status update failed');
+                    return res.json();
+                })
                 .then(data => {
                     if (data.success) {
                         const order = document.getElementById(`order-${orderId}`);
+                        if (!order) {
+                            loadOrders();
+                            return;
+                        }
                         if (status === 'ready') {
                             order.classList.add('fade-out');
                             setTimeout(() => {
                                 order.remove();
                                 updateSummary();
+                                if (!document.querySelector('#orders .order-card')) {
+                                    document.getElementById('orders').innerHTML =
+                                        '<div class="order-card"><p style="color:#bdbdbd;text-align:center;">No active orders right now.</p></div>';
+                                }
                             }, 400);
                         } else {
                             order.dataset.status = status;
                             order.querySelectorAll('.status-btn').forEach(btn => btn.classList.remove('active'));
-                            order.querySelector(`.status-btn.${status}`).classList.add('active');
+                            order.querySelector(`.status-btn.${status}`)?.classList.add('active');
                             updateSummary();
                         }
                     }
-                });
+                })
+                .catch(err => console.error(err));
         }
 
         function updateSummary() {
-            const orders = document.querySelectorAll('.order-card');
+            const orders = document.querySelectorAll('.order-card[data-status]');
             let pending = 0,
                 preparing = 0;
 
@@ -393,16 +415,26 @@
         }
 
         function loadOrders() {
-            fetch(`{{ route('chef.fetchOrders') }}`)
-                .then(res => res.json())
+            fetch(`{{ route('chef.fetchOrders') }}`, { headers: { 'Accept': 'application/json' } })
+                .then(res => {
+                    if (!res.ok) throw new Error('Failed to load orders');
+                    return res.json();
+                })
                 .then(orders => {
                     const container = document.getElementById('orders');
-                    container.innerHTML = '';
-                    orders.filter(o => o.status !== 'ready').forEach(o => {
-                        const items = o.items.map(i => `<li>${i.menu.name} × ${i.quantity}</li>`).join('');
-                        container.innerHTML += `
-                            <div class="order-card" id="order-${o.id}" data-status="${o.status}">
-                                <div class="order-header"><h2>Order #${o.id} — ${o.user.name}</h2></div>
+                    const activeOrders = (Array.isArray(orders) ? orders : []).filter(o => o.status !== 'ready');
+                    if (activeOrders.length === 0) {
+                        container.innerHTML = '<div class="order-card"><p style="color:#bdbdbd;text-align:center;">No active orders right now.</p></div>';
+                        updateSummary();
+                        return;
+                    }
+
+                    container.innerHTML = activeOrders.map(o => {
+                        const customerName = escapeHtml(o.user ? o.user.name : 'Customer');
+                        const items = (o.items || []).map(i => `<li>${escapeHtml(i.menu ? i.menu.name : 'Deleted Item')} × ${i.quantity}</li>`).join('');
+                        return `
+                            <div class="order-card" id="order-${o.id}" data-status="${escapeHtml(o.status)}">
+                                <div class="order-header"><h2>Order #${o.id} — ${customerName}</h2></div>
                                 <ul class="order-items">${items}</ul>
                                 <div class="status-buttons">
                                     <button class="status-btn pending ${o.status === 'pending' ? 'active' : ''}" onclick="setStatus(${o.id}, 'pending')">Pending</button>
@@ -410,9 +442,19 @@
                                     <button class="status-btn ready ${o.status === 'ready' ? 'active' : ''}" onclick="setStatus(${o.id}, 'ready')">Ready</button>
                                 </div>
                             </div>`;
-                    });
+                    }).join('');
                     updateSummary();
-                });
+                })
+                .catch(err => console.error(err));
+
+            fetch(`{{ route('chef.fetchTodaysOrders') }}`, { headers: { 'Accept': 'application/json' } })
+                .then(res => res.ok ? res.json() : null)
+                .then(data => {
+                    if (data && data.success) {
+                        document.getElementById('todays-orders-count').textContent = data.todaysOrders;
+                    }
+                })
+                .catch(() => {});
         }
 
         loadOrders();

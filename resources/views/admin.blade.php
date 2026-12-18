@@ -28,9 +28,10 @@
         .card h3 {
             color: #FFD700;
             margin-bottom: 12px;
-            font-size: 20px;
-            font-weight: 600;
-            font-family: 'Great Vibes', cursive;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            font-family: 'Open Sans', sans-serif;
         }
 
         .card p {

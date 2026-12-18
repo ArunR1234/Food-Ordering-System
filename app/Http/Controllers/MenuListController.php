@@ -7,6 +7,7 @@ use App\Models\menu as Menu;
 use Illuminate\Support\Facades\Session;
 
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class MenuListController extends Controller
 {
@@ -27,23 +28,24 @@ class MenuListController extends Controller
     public function menustore(Request $request)
     {
         $request->validate([
-            'name'  => 'required|string|max:255|',
+            'name'  => 'required|string|max:255',
             'category' => 'required|string|max:100',
             'price' => 'required|numeric|min:1',
-            'image' => 'required|nullable|image|mimes:jpg,jpeg,png|max:10240',
+            'image' => 'required|image|mimes:jpg,jpeg,png|max:10240',
         ]);
+
+         $exist = Menu::where('name', $request->name)->first();
+         if ($exist) {
+               return redirect()->back()->withInput()->with('error', 'This menu item already exists');
+        }
 
         $filePath = null;
 
         if ($request->hasFile('image')) {
-            $fileName = time() . '.' . $request->image->extension();
+            File::ensureDirectoryExists(public_path('uploads/menus'));
+            $fileName = time() . '_' . Str::random(6) . '.' . $request->image->extension();
             $request->image->move(public_path('uploads/menus'), $fileName);
             $filePath = 'uploads/menus/' . $fileName;
-        }
-
-         $exist = Menu::where('name', $request->name)->first();
-         if ($exist) {
-               return redirect()->back()->with('error', 'This menu item already exists');
         }
 
 
@@ -61,7 +63,7 @@ class MenuListController extends Controller
 
     public function menuedit($id)
     {
-        $menu = Menu::find($id);
+        $menu = Menu::findOrFail($id);
         return view('editmenu', compact('menu'));
     }
 
@@ -69,10 +71,10 @@ class MenuListController extends Controller
 
     public function menuupdate(Request $request, $id)
     {
-        $menu = Menu::find($id);
+        $menu = Menu::findOrFail($id);
 
        $request->validate([
-            'name'  => 'required|string|max:255|',
+            'name'  => 'required|string|max:255',
             'category' => 'required|string|max:100',
             'price' => 'required|numeric|min:1',
             'image' => 'nullable|image|mimes:jpg,jpeg,png|max:10240',
@@ -81,7 +83,7 @@ class MenuListController extends Controller
         $existingMenu = Menu::where('name', $request->name)->where('id', '!=', $menu->id)->first();
 
         if ($existingMenu) {
-        return redirect()->back()->with('error', 'This Item already exists');
+        return redirect()->back()->withInput()->with('error', 'This Item already exists');
     }
 
         $filePath = $menu->image;
@@ -92,7 +94,8 @@ class MenuListController extends Controller
                 File::delete(public_path($menu->image));
             }
 
-            $fileName = time() . '.' . $request->image->extension();
+            File::ensureDirectoryExists(public_path('uploads/menus'));
+            $fileName = time() . '_' . Str::random(6) . '.' . $request->image->extension();
             $request->image->move(public_path('uploads/menus'), $fileName);
             $filePath = 'uploads/menus/' . $fileName;
         }
@@ -111,7 +114,7 @@ class MenuListController extends Controller
 
     public function delete($id)
     {
-        $menu = Menu::find($id);
+        $menu = Menu::findOrFail($id);
 
         if ($menu->image && File::exists(public_path($menu->image))) {
             File::delete(public_path($menu->image));

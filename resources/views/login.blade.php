@@ -7,7 +7,7 @@
     <title>Login</title>
 
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
 
     <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
@@ -46,7 +46,7 @@
             font-weight: 600;
             color: #ffb703;
             letter-spacing: 1px;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
         }
 
         .icon hr {
@@ -193,12 +193,12 @@
             @csrf
             <div class="in">
                 <label for="email"><i class="material-icons">email</i> Email</label>
-                <input id="email" type="email" name="email">
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required>
             </div>
 
             <div class="in">
                 <label for="password"><i class="material-icons">lock</i> Password</label>
-                <input id="password" type="password" name="password">
+                <input id="password" type="password" name="password" required>
                 <div class="forgot">
                     <a href="{{ route('forgot') }}">Forgot Password?</a>
                 </div>
@@ -218,14 +218,14 @@
     </div>
     <script>
         @if (session('error'))
-            toastr.error("{{ session('error') }}");
+            toastr.error(@json(session('error')));
         @endif
         @if (session('success'))
-            toastr.success("{{ session('success') }}");
+            toastr.success(@json(session('success')));
         @endif
 
         @foreach ($errors->all() as $error)
-            toastr.error("{{ $error }}");
+            toastr.error(@json($error));
         @endforeach
     </script>
 </body>

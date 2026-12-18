@@ -7,7 +7,7 @@
     <title>@yield('title')</title>
 
     <link
-        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Fredoka+One&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Open+Sans:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
@@ -61,8 +61,8 @@
             text-align: center;
             color: #DAA520;
             font-weight: 700;
-            font-family: 'Great Vibes', cursive;
-            font-size: 28px;
+            font-family: 'Open Sans', sans-serif;
+            font-size: 26px;
             margin-bottom: 30px;
             transition: opacity 0.3s ease, font-size 0.3s ease;
         }
@@ -139,12 +139,11 @@
         }
 
         .navbar h1 {
-            font-size: 22px;
-            font-size: 2.2rem;
+            font-size: 1.8rem;
             font-weight: 700;
             color: #DAA520;
             margin: 0;
-            font-family: 'Great Vibes', cursive;
+            font-family: 'Open Sans', sans-serif;
         }
 
         .navbar.collapsed {
